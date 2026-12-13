@@ -1,0 +1,46 @@
+
+name: Publicar CNA 2027
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Extraer proyecto
+        run: |
+          unzip -o cna-2027-corregido.zip
+          test -f cna-2027/index.html
+          test -f cna-2027/assets/css/styles.css
+          test -f cna-2027/assets/js/app.js
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Preparar sitio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: cna-2027
+
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v4
